@@ -104,29 +104,18 @@ func (as *Svc) queryAccounts(opt Options) ([]*organizations.Account, error) {
 	return as.listAccountsForMaster()
 }
 
-// listAccounts ... performs ListAccounts and returns all organization accounts
+// listAccounts ... performs ListAccountsPages and returns all organization accounts
 func (as *Svc) listAccountsForMaster() ([]*organizations.Account, error) {
-	input := &organizations.ListAccountsInput{}
-	result, err := as.organizationsSvc.ListAccounts(input)
+	var accounts []*organizations.Account
+	err := as.organizationsSvc.ListAccountsPages(
+		&organizations.ListAccountsInput{},
+		func(page *organizations.ListAccountsOutput, lastPage bool) bool {
+			accounts = append(accounts, page.Accounts...)
+			return !lastPage
+		},
+	)
 	if err != nil {
 		return nil, err
-	}
-	accounts := result.Accounts
-	token := ""
-	if result.NextToken != nil {
-		token = *result.NextToken
-	}
-	for token != "" {
-		input.NextToken = &token
-		result, err := as.organizationsSvc.ListAccounts(input)
-		if err != nil {
-			return nil, err
-		}
-		accounts = append(accounts, result.Accounts...)
-		token = ""
-		if result.NextToken != nil {
-			token = *result.NextToken
-		}
 	}
 	return accounts, nil
 }

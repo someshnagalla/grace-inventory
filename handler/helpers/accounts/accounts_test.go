@@ -70,8 +70,9 @@ type mockOrgSvc struct {
 	Resp organizations.ListAccountsOutput
 }
 
-func (m mockOrgSvc) ListAccounts(in *organizations.ListAccountsInput) (*organizations.ListAccountsOutput, error) {
-	return &m.Resp, nil
+func (m mockOrgSvc) ListAccountsPages(in *organizations.ListAccountsInput, fn func(*organizations.ListAccountsOutput, bool) bool) error {
+	fn(&m.Resp, true)
+	return nil
 }
 
 // mockDownloaderSvc ... creates a mock of the AWS S3 Manager Downloader API
